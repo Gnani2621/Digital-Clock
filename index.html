@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lumina Clock | Premium Digital Timepiece</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 30% 40%, #0a0a2a, #050510);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated gradient orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: floatOrb 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 60vmax;
+            height: 60vmax;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.4), rgba(139, 92, 246, 0.1));
+            top: -20vh;
+            left: -20vw;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 50vmax;
+            height: 50vmax;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.3), rgba(244, 114, 182, 0.05));
+            bottom: -15vh;
+            right: -15vw;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 40vmax;
+            height: 40vmax;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.3), rgba(6, 182, 212, 0.05));
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -10s;
+        }
+
+        @keyframes floatOrb {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(5%, 5%) scale(1.1);
+            }
+            66% {
+                transform: translate(-5%, -5%) scale(0.9);
+            }
+        }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .clock-wrapper {
+            position: relative;
+            z-index: 10;
+            padding: 2rem;
+        }
+
+        /* Main clock card */
+        .clock-card {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 4rem;
+            padding: 4rem 6rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 
+                0 30px 50px -20px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.08),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .clock-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            background: rgba(15, 23, 42, 0.5);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 40px 60px -25px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Time display */
+        .time-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        #time {
+            font-size: 8rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+            background: linear-gradient(135deg, 
+                #ffffff 0%,
+                #e0e7ff 25%,
+                #c7d2fe 50%,
+                #a5f3fc 75%,
+                #f0f9ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 0.08em;
+            text-shadow: 0 0 40px rgba(165, 243, 252, 0.3);
+            position: relative;
+        }
+
+        /* Decorative time underline */
+        .time-glow {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(165, 243, 252, 0.6), 
+                rgba(192, 132, 252, 0.6),
+                transparent);
+            border-radius: 2px;
+        }
+
+        /* Date styling */
+        .date-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 2rem;
+            padding: 0.75rem 1.5rem;
+            display: inline-block;
+            margin: 1.5rem 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .date {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Greeting section */
+        .greeting-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .greeting-icon {
+            font-size: 1.3rem;
+            animation: wave 2s ease-in-out infinite;
+            transform-origin: 70% 70%;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(15deg); }
+            40% { transform: rotate(-10deg); }
+            60% { transform: rotate(8deg); }
+            80% { transform: rotate(-4deg); }
+        }
+
+        .greeting {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Progress bar for seconds */
+        .seconds-progress {
+            margin-top: 2rem;
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .seconds-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #a5f3fc, #c084fc);
+            border-radius: 3px;
+            transition: width 0.1s linear;
+            position: relative;
+        }
+
+        .seconds-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+
+        /* Timezone indicator */
+        .timezone {
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        /* Decorative corners */
+        .corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(165, 243, 252, 0.3);
+            filter: blur(1px);
+        }
+
+        .corner-tl {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-tr {
+            top: 20px;
+            right: 20px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner-bl {
+            bottom: 20px;
+            left: 20px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner-br {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .clock-card {
+                padding: 2.5rem 3rem;
+                border-radius: 2.5rem;
+            }
+            #time {
+                font-size: 4.5rem;
+            }
+            .date {
+                font-size: 0.9rem;
+            }
+            .corner {
+                width: 25px;
+                height: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .clock-wrapper {
+                padding: 1rem;
+            }
+            .clock-card {
+                padding: 2rem 1.5rem;
+                border-radius: 2rem;
+            }
+            #time {
+                font-size: 2.8rem;
+                letter-spacing: 0.05em;
+            }
+            .date {
+                font-size: 0.75rem;
+            }
+            .greeting {
+                font-size: 0.7rem;
+            }
+            .corner {
+                width: 20px;
+                height: 20px;
+                border-width: 1px;
+            }
+        }
+
+        /* Optional: Add a subtle reflection effect */
+        .clock-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent);
+            border-radius: 4rem 4rem 0 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    
+    <div class="clock-wrapper">
+        <div class="clock-card">
+            <div class="time-container">
+                <div id="time">--:--:--</div>
+                <div class="time-glow"></div>
+            </div>
+            
+            <div class="date-card">
+                <div class="date" id="date">---</div>
+            </div>
+            
+            <div class="greeting-section">
+                <span class="greeting-icon" id="greetingIcon">🌅</span>
+                <span class="greeting" id="greeting">Good Morning</span>
+            </div>
+            
+            <div class="seconds-progress">
+                <div class="seconds-fill" id="secondsFill"></div>
+            </div>
+            
+            <div class="timezone" id="timezone"></div>
+        </div>
+    </div>
+    
+    <!-- Decorative corners -->
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
+    <script>
+        function getGreetingIcon(hour) {
+            if (hour < 5) return '🌙';
+            if (hour < 12) return '🌅';
+            if (hour < 17) return '☀️';
+            if (hour < 20) return '🌤️';
+            return '🌙';
+        }
+        
+        function getGreeting(hour) {
+            if (hour < 5) return 'Good Night';
+            if (hour < 12) return 'Good Morning';
+            if (hour < 17) return 'Good Afternoon';
+            if (hour < 20) return 'Good Evening';
+            return 'Good Night';
+        }
+        
+        function updateClock() {
+            const now = new Date();
+            
+            // Format time with leading zeros
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            
+            // Display time with gradient effect on seconds
+            const timeString = `${hours}:${minutes}:${seconds}`;
+            document.getElementById('time').textContent = timeString;
+            
+            // Update seconds progress bar
+            const secondsPercent = (now.getSeconds() / 59) * 100;
+            document.getElementById('secondsFill').style.width = `${secondsPercent}%`;
+            
+            // Format date with ordinal numbers
+            const day = now.getDate();
+            const ordinal = (day) => {
+                if (day > 3 && day < 21) return 'th';
+                switch (day % 10) {
+                    case 1: return 'st';
+                    case 2: return 'nd';
+                    case 3: return 'rd';
+                    default: return 'th';
+                }
+            };
+            
+            const dateString = now.toLocaleDateString('en-US', { 
+                weekday: 'long',
+                month: 'long',
+                year: 'numeric'
+            });
+            
+            const formattedDate = dateString.replace(day.toString(), `${day}${ordinal(day)}`);
+            document.getElementById('date').textContent = formattedDate;
+            
+            // Update greeting
+            const hour = now.getHours();
+            const greeting = getGreeting(hour);
+            const icon = getGreetingIcon(hour);
+            
+            document.getElementById('greeting').textContent = greeting;
+            document.getElementById('greetingIcon').textContent = icon;
+            
+            // Update timezone
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const offset = -now.getTimezoneOffset() / 60;
+            const offsetStr = offset >= 0 ? `UTC+${offset}` : `UTC${offset}`;
+            document.getElementById('timezone').textContent = `${timezone} • ${offsetStr}`;
+        }
+        
+        // Update immediately
+        updateClock();
+        
+        // Update every second with smooth animation
+        setInterval(updateClock, 1000);
+        
+        // Optional: Add a subtle mouse parallax effect
+        document.addEventListener('mousemove', (e) => {
+            const card = document.querySelector('.clock-card');
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width;
+            const y = (e.clientY - rect.top) / rect.height;
+            
+            const rotateX = (y - 0.5) * 4;
+            const rotateY = (x - 0.5) * 4;
+            
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+        });
+        
+        // Reset transform on mouse leave
+        document.querySelector('.clock-card').addEventListener('mouseleave', () => {
+            document.querySelector('.clock-card').style.transform = '';
+        });
+    </script>
+</body>
+</html>
